@@ -1,6 +1,7 @@
 from phlm import *
 
-def gen(settings):
-	map = HeroesMap()
 
-	return map
+def gen(settings):
+    map = HeroesMap()
+
+    return map

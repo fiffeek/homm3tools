@@ -12,6 +12,16 @@ extern "C" {
 #include "h3m_constants/h3m_constants.h"
 #include "utils/msvc_comp_stdint.h"
 
+/* Logging support */
+enum H3MLIB_LOG_LEVEL {
+    H3MLIB_LOG_ERROR = 0,
+    H3MLIB_LOG_WARN = 1,
+    H3MLIB_LOG_INFO = 2,
+    H3MLIB_LOG_DEBUG = 3
+};
+
+typedef void (*h3mlib_log_callback_t)(enum H3MLIB_LOG_LEVEL level, const char *message, void *userdata);
+
 #define H3MLIB_INTERRUPT_CB_NO_CLEANUP 0x13333337
 #define H3MLIB_TERRAIN_NATIVE -1
 
@@ -47,6 +57,7 @@ extern "C" {
     int h3m_desc_append(h3mlib_ctx_t ctx, const char *desc);
     int h3m_towns_selectable(h3mlib_ctx_t ctx); // Sets all player towns to selectable, AKA Random Towns
     void h3m_player_enable(h3mlib_ctx_t ctx, int player);
+    int h3m_enable_underground(h3mlib_ctx_t ctx); // Enables underground level after map initialization
 
     enum H3M_FORMAT h3m_get_format(const h3mlib_ctx_t ctx);
     size_t h3m_get_map_size(const h3mlib_ctx_t ctx);
@@ -128,6 +139,8 @@ extern "C" {
     int h3m_add_obstacle_with_passability(h3mlib_ctx_t ctx, int x, int y, int z,
         int x_max_dim, int y_max_dim, int terrain, uint64_t passability_in,
         int *od_index);
+    int h3m_add_obstacle_sized(h3mlib_ctx_t ctx, int x, int y, int z, int width, int height,
+        int terrain, int *od_index, uint64_t *passability_out);
 
     typedef int (*passability_cb_t) (int x_impassable, int y_impassable,
         int z_impassable, void *cb_data);
@@ -169,6 +182,11 @@ extern "C" {
     int h3m_modembed_set_dll(h3mlib_ctx_t ctx, const char *dll);
     int h3m_modembed_set_target(h3mlib_ctx_t ctx, enum H3M_MODEMBED_TARGET target);
     int h3m_modembed_unset(h3mlib_ctx_t ctx);
+
+    /* Logging API */
+    void h3mlib_set_log_callback(h3mlib_log_callback_t callback, void *userdata);
+    void h3mlib_set_log_level(enum H3MLIB_LOG_LEVEL level);
+    void h3mlib_log(enum H3MLIB_LOG_LEVEL level, const char *format, ...);
 
 /* Unicode API */
 #if defined _WIN32 && defined _MSC_VER
